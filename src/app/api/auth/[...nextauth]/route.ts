@@ -15,9 +15,15 @@ export const authOptions: NextAuthOptions = {
     strategy: "jwt",
   },
   callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.userId = user.id; // DB cuid (PrismaAdapter가 생성한 ID)
+      }
+      return token;
+    },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.sub;
+        (session.user as any).id = token.userId as string;
       }
       return session;
     },
